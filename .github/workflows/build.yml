@@ -1,13 +1,16 @@
-name: Build Cloud Harbors Android APK (Godot 4.3)
+name: Build Cloud Harbors (Android APK + Windows PC EXE)
 
 on:
   push:
     branches: [ main, master ]
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build-apk:
-    name: Export Android APK
+    name: Export Android APK & Windows EXE
     runs-on: ubuntu-latest
 
     steps:
@@ -20,7 +23,7 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
-      - name: Install Godot 4.3 and Android Export Templates
+      - name: Install Godot 4.3 and Export Templates
         run: |
           mkdir -p "$HOME/godot" "$HOME/.local/share/godot/export_templates/4.3.stable" "$HOME/.config/godot"
           curl -sL -o godot.zip https://github.com/godotengine/godot/releases/download/4.3-stable/Godot_v4.3-stable_linux.x86_64.zip
@@ -47,12 +50,13 @@ jobs:
           export/android/java_sdk_path = "$JAVA_HOME"
           EOF
 
-      - name: Import project resources and Export Android APK
+      - name: Import project resources and Export Android APK + Windows EXE
         run: |
-          mkdir -p build
+          mkdir -p build/win
           "$HOME/godot/Godot_v4.3-stable_linux.x86_64" --headless --quit --import
           "$HOME/godot/Godot_v4.3-stable_linux.x86_64" --headless --export-debug "Android" build/cloud-harbors.apk
-          ls -lh build/cloud-harbors.apk
+          "$HOME/godot/Godot_v4.3-stable_linux.x86_64" --headless --export-release "Windows Desktop" build/win/CloudHarbors.exe
+          ls -lh build/cloud-harbors.apk build/win/CloudHarbors.exe
 
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
@@ -60,3 +64,21 @@ jobs:
           name: Cloud-Harbors-Android
           path: build/cloud-harbors.apk
           retention-days: 30
+
+      - name: Upload Windows PC EXE Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Cloud-Harbors-Windows-PC
+          path: build/win/CloudHarbors.exe
+          retention-days: 30
+
+      - name: Publish Direct Download Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0-latest
+          name: CLOUD HARBORS — تحميل مباشر (Windows PC + Android APK)
+          body: "اضغط على **CloudHarbors.exe** للعب فورًا على البي سي (ويندوز)، أو **cloud-harbors.apk** للتثبيت على الأندرويد."
+          files: |
+            build/win/CloudHarbors.exe
+            build/cloud-harbors.apk
+
