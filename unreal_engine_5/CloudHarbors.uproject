@@ -1,0 +1,28 @@
+{
+  "FileVersion": 3,
+  "EngineAssociation": "5.4",
+  "Category": "",
+  "Description": "CLOUD HARBORS | مرافئ الغيم — 2D/2.5D Fantasy Side-Scrolling Adventure (Unreal Engine 5.4 + Paper2D)",
+  "Modules": [
+    {
+      "Name": "CloudHarbors",
+      "Type": "Runtime",
+      "LoadingPhase": "Default"
+    }
+  ],
+  "Plugins": [
+    {
+      "Name": "Paper2D",
+      "Enabled": true
+    },
+    {
+      "Name": "EnhancedInput",
+      "Enabled": true
+    }
+  ],
+  "TargetPlatforms": [
+    "Android",
+    "Windows",
+    "Linux"
+  ]
+}
